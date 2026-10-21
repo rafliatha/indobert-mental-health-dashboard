@@ -84,6 +84,7 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
           setBatchLines([]);
           setFileName(null);
           setInputText('');
+          if (fileInputRef.current) fileInputRef.current.value = '';
           if (onNavigateToDashboard) {
             onNavigateToDashboard();
           }
@@ -159,6 +160,12 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
                 onChange={(e) => {
                   setInputText(e.target.value);
                   setSelectedSampleId('');
+                  // Mengedit teks secara manual berarti keluar dari mode batch
+                  if (batchLines.length > 0) {
+                    setBatchLines([]);
+                    setFileName(null);
+                    if (fileInputRef.current) fileInputRef.current.value = '';
+                  }
                 }}
                 rows={3}
                 placeholder="Contoh: jujur aku capek mental bgt overthinking terus tiap malem rasanya pengen nyerah..."
@@ -181,6 +188,7 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
                 <button 
                   onClick={() => {
                     setFileName(null);
+                    setBatchLines([]);
                     setInputText('');
                     if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
@@ -293,20 +301,10 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
 
       {/* Prediction Results Display */}
       {predictionResult && (() => {
-        // Calculate recommended model dynamically
-        const baseProb = Math.max(...Object.values(predictionResult.indoBertBase.probabilities));
-        const tweetProb = Math.max(...Object.values(predictionResult.indoBertweet.probabilities));
-        
-        let isBaseBest = false;
-        
-        // Use probability as primary factor. If difference is negligible, use latency.
-        if (Math.abs(baseProb - tweetProb) > 0.001) {
-           isBaseBest = baseProb > tweetProb;
-        } else {
-           isBaseBest = predictionResult.indoBertBase.latencyMs < predictionResult.indoBertweet.latencyMs;
-        }
-        
-        const bestModelName = isBaseBest ? 'IndoBERT-Base' : 'IndoBERTweet';
+        // Gunakan rekomendasi dari backend (skor 4 kriteria: latensi, confidence, RAM, OOV)
+        // agar konsisten dengan API dan Tab Evaluasi Real-Time.
+        const bestModelName = predictionResult.recommendedModel;
+        const isBaseBest = bestModelName === 'IndoBERT-Base';
 
         return (
         <div className="space-y-6">
@@ -387,8 +385,11 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
                   <p className="text-sm font-bold mt-0.5">{predictionResult.indoBertBase.latencyMs} ms</p>
                 </div>
                 <div className={`p-3 rounded-xl border text-center ${subCardBg}`}>
-                  <span className={`text-[10px] uppercase font-bold block ${subTextColor}`}>Peak RAM</span>
+                  <span className={`text-[10px] uppercase font-bold block ${subTextColor}`}>RAM Model</span>
                   <p className="text-sm font-bold mt-0.5">{predictionResult.indoBertBase.ramUsageMb} MB</p>
+                  {predictionResult.indoBertBase.paramMemoryMb !== undefined && (
+                    <span className={`text-[10px] block ${subTextColor}`}>Bobot: {predictionResult.indoBertBase.paramMemoryMb} MB</span>
+                  )}
                 </div>
               </div>
 
@@ -396,7 +397,10 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
               <div className={`p-3.5 rounded-xl border space-y-2 ${subCardBg}`}>
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold">Subword Tokenization:</span>
-                  <span className="text-[10px] text-amber-500 font-mono font-bold">OOV: {predictionResult.indoBertBase.oovCount}</span>
+                  <span className="text-[10px] text-amber-500 font-mono font-bold">
+                    OOV [UNK]: {predictionResult.indoBertBase.oovCount}
+                    {predictionResult.indoBertBase.subwordFragmentCount !== undefined && ` · Fragmen ##: ${predictionResult.indoBertBase.subwordFragmentCount}`}
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-1 font-mono text-[11px] max-h-20 overflow-y-auto pt-1">
                   {predictionResult.indoBertBase.subwords.map((tok, idx) => (
@@ -472,8 +476,11 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
                   <p className="text-sm font-bold text-emerald-500 mt-0.5">{predictionResult.indoBertweet.latencyMs} ms</p>
                 </div>
                 <div className={`p-3 rounded-xl border text-center ${subCardBg}`}>
-                  <span className={`text-[10px] uppercase font-bold block ${subTextColor}`}>Peak RAM</span>
+                  <span className={`text-[10px] uppercase font-bold block ${subTextColor}`}>RAM Model</span>
                   <p className="text-sm font-bold text-emerald-500 mt-0.5">{predictionResult.indoBertweet.ramUsageMb} MB</p>
+                  {predictionResult.indoBertweet.paramMemoryMb !== undefined && (
+                    <span className={`text-[10px] block ${subTextColor}`}>Bobot: {predictionResult.indoBertweet.paramMemoryMb} MB</span>
+                  )}
                 </div>
               </div>
 
@@ -481,7 +488,10 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
               <div className={`p-3.5 rounded-xl border space-y-2 ${subCardBg}`}>
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold">Subword Tokenization:</span>
-                  <span className="text-[10px] text-emerald-500 font-mono font-bold">OOV: {predictionResult.indoBertweet.oovCount}</span>
+                  <span className="text-[10px] text-emerald-500 font-mono font-bold">
+                    OOV [UNK]: {predictionResult.indoBertweet.oovCount}
+                    {predictionResult.indoBertweet.subwordFragmentCount !== undefined && ` · Fragmen ##: ${predictionResult.indoBertweet.subwordFragmentCount}`}
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-1 font-mono text-[11px] max-h-20 overflow-y-auto pt-1">
                   {predictionResult.indoBertweet.subwords.map((tok, idx) => (

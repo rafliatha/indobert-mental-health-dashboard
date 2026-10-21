@@ -1,0 +1,37 @@
+======================================================================
+[*] MEMULAI PENGUJIAN OTOMATIS BLACK BOX (API DASHBOARD INFERENSI)
+Target Server : http://127.0.0.1:8000
+======================================================================
+
+[>] [TC-API-01] Health Check Endpoint (/api/health)
+   Status : [PASS] LULUS (HTTP 200 | 61.7ms)
+
+[>] [TC-API-02] Klasifikasi Teks Positif (Indikator Stres / Depresi)
+   Status : [PASS] LULUS (HTTP 200 | 138.2ms)
+
+[>] [TC-API-03] Klasifikasi Teks Netral (Pikiran Positif / Informasi Umum)
+   Status : [PASS] LULUS (HTTP 200 | 128.1ms)
+
+[>] [TC-API-04] Klasifikasi Teks Slang Twitter & Code-Mixing (Bahasa Gaul/Campuran)
+   Status : [PASS] LULUS (HTTP 200 | 121.5ms)
+
+[>] [TC-API-05] Pembersihan Teks (URL, Mention, Hashtag, Retweet)
+   Status : [PASS] LULUS (HTTP 200 | 107.4ms)
+
+[>] [TC-API-06] Penanganan Teks Karakter Khusus & Tanda Baca Berlebih
+   Status : [PASS] LULUS (HTTP 200 | 87.2ms)
+
+[>] [TC-API-07] Uji Ketahanan Batas Teks Panjang (> 128 Token Truncation)
+   Status : [PASS] LULUS (HTTP 200 | 311.0ms)
+
+[>] [TC-API-08] Konsistensi Probabilitas (Jumlah Probabilitas Mendekati 1.0)
+   Status : [PASS] LULUS (HTTP 200 | 124.3ms)
+
+======================================================================
+HASIL AKHIR PENGUJIAN BLACK BOX API:
+   Total Kasus Uji : 8
+   Berhasil (Pass) : 8
+   Gagal (Fail)    : 0
+   Tingkat Kelulusan : 100.0%
+   Kesimpulan      : SEMUA SKENARIO UJI BLACK BOX API DINYATAKAN VALID [PASS]
+======================================================================

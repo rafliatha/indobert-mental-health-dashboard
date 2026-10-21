@@ -38,9 +38,21 @@ export interface SingleModelPrediction {
     'Netral (0)': number;
   };
   latencyMs: number;
+  /** RAM per model = modelFootprintMb + inferenceRamDeltaMb */
   ramUsageMb: number;
+  /** Selisih RSS saat model + tokenizer dimuat (empiris) */
+  modelFootprintMb?: number;
+  /** Tambahan RSS selama satu kali inferensi */
+  inferenceRamDeltaMb?: number;
+  /** Ukuran bobot model = jumlah parameter x ukuran dtype (deterministik) */
+  paramMemoryMb?: number;
   subwords: string[];
+  /** Jumlah token [UNK] (OOV sejati) */
   oovCount: number;
+  /** Jumlah subword lanjutan '##' (fragmentasi kata, bukan OOV) */
+  subwordFragmentCount?: number;
+  /** Jumlah token non-spesial */
+  tokenCount?: number;
   explanation: string;
   wordWeights?: { word: string; weight: number }[];
 }
@@ -48,6 +60,8 @@ export interface SingleModelPrediction {
 export interface ComparisonPrediction {
   inputText: string;
   processedText: string;
+  /** Urutan eksekusi model (diacak per request untuk menghindari bias urutan) */
+  executionOrder?: ('IndoBERT-Base' | 'IndoBERTweet')[];
   firstPersonValidated: boolean;
   hasLexiconKeyword: boolean;
   indoBertBase: SingleModelPrediction;

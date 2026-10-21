@@ -259,7 +259,10 @@ export const RealtimeDashboardTab: React.FC<RealtimeDashboardTabProps> = ({ isDa
                   <div className="mb-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[10px] font-bold text-slate-500">Subword Tokenization:</span>
-                      <span className="text-[9px] font-bold text-emerald-500 font-mono">OOV: {item.indoBertweet.oovCount}</span>
+                      <span className="text-[9px] font-bold text-emerald-500 font-mono">
+                        OOV [UNK]: {item.indoBertweet.oovCount}
+                        {item.indoBertweet.subwordFragmentCount !== undefined && ` · Fragmen ##: ${item.indoBertweet.subwordFragmentCount}`}
+                      </span>
                     </div>
                     <div className="flex flex-wrap gap-1 font-mono text-[10px] max-h-16 overflow-y-auto">
                       {item.indoBertweet.subwords.map((tok, idx) => (
