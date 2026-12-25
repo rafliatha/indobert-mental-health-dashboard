@@ -301,8 +301,8 @@ export const InferenceLabTab: React.FC<InferenceLabTabProps> = ({ isDarkMode, on
 
       {/* Prediction Results Display */}
       {predictionResult && (() => {
-        // Gunakan rekomendasi dari backend (skor 4 kriteria: latensi, confidence, RAM, OOV)
-        // agar konsisten dengan API dan Tab Evaluasi Real-Time.
+        // Gunakan rekomendasi dari backend (berdasarkan confidence score tertinggi per kalimat uji)
+        // sesuai Bab 4.5 Skripsi (hal. 94).
         const bestModelName = predictionResult.recommendedModel;
         const isBaseBest = bestModelName === 'IndoBERT-Base';
 

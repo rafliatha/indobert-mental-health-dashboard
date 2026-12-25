@@ -59,15 +59,15 @@ export const ResearchInfoModal: React.FC<ResearchInfoModalProps> = ({ isOpen, on
             <ul className={`text-sm leading-relaxed space-y-3 ${subTextColor}`}>
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span>Mengevaluasi dan membandingkan performa <strong>IndoBERT-Base</strong> vs <strong>IndoBERTweet</strong> dalam tugas klasifikasi biner kesehatan mental.</span>
+                <span>Menganalisis, membandingkan, serta menguji signifikansi statistik (<i>Shapiro-Wilk</i> &amp; <i>Paired T-Test</i>) dari performa metrik evaluasi (Akurasi, Presisi, <i>Recall</i>, dan <i>F1-Score</i>) antara model <strong>IndoBERT-Base</strong> dan <strong>IndoBERTweet</strong> melalui skema <i>Stratified 10-Fold Cross Validation</i>.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span>Menganalisis pengaruh penggunaan kosakata informal (slang) dan code-mixing terhadap latensi dan akurasi model.</span>
+                <span>Mengukur dan mengevaluasi efisiensi konsumsi memori (RAM <i>footprint</i>) serta menguji signifikansi statistik waktu pemrosesan (latensi inferensi) menggunakan <i>Wilcoxon Signed-Rank Test</i> pada perangkat keras kelas menengah (<i>mid-range CPU</i>).</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <span>Membangun prototipe sistem klasifikasi <i>real-time</i> berbasis web dengan pendekatan analitik untuk membantu identifikasi awal indikasi masalah kesehatan mental.</span>
+                <span>Membangun prototipe <i>dashboard</i> analitik berbasis kerangka kerja <strong>FastAPI</strong> dan <strong>Tailwind CSS</strong> untuk memvisualisasikan komparasi probabilitas, transparansi <i>subword tokenization</i>, dan kinerja komputasi kedua model NLP tersebut.</span>
               </li>
             </ul>
           </section>
@@ -78,20 +78,20 @@ export const ResearchInfoModal: React.FC<ResearchInfoModalProps> = ({ isOpen, on
               <div className={`p-2 rounded-lg ${isDarkMode ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-600'}`}>
                 <Layers className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold">Metodologi Singkat</h3>
+              <h3 className="text-lg font-bold">Metodologi Penelitian</h3>
             </div>
             <div className="space-y-4">
               <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                <h4 className="text-xs font-bold mb-1">1. Pengumpulan & Pra-pemrosesan Data</h4>
-                <p className={`text-xs ${subTextColor}`}>Crawling data dari Twitter, pembersihan teks (hapus URL, mention, hashtag), normalisasi slang, dan pelabelan data secara manual (Positif vs Netral).</p>
+                <h4 className="text-xs font-bold mb-1">1. Akuisisi, Prapemrosesan &amp; Penetapan Ground Truth</h4>
+                <p className={`text-xs ${subTextColor}`}>Penggabungan dataset sekunder Kaggle dan penambangan organik X/Twitter (<i>tweet-harvest</i>), pembersihan teks, normalisasi kata tidak baku (dengan mempertahankan istilah <i>code-mixing</i>), anotasi berbasis aturan linguistik (leksikon psikologis &amp; validasi sudut pandang orang pertama), serta penyeimbangan <i>Random Undersampling</i> menjadi 2.090 data (1.045 Positif : 1.045 Netral).</p>
               </div>
               <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                <h4 className="text-xs font-bold mb-1">2. Fine-Tuning Model Transformer</h4>
-                <p className={`text-xs ${subTextColor}`}>Melakukan transfer learning pada IndoBERT-Base dan IndoBERTweet menggunakan dataset spesifik domain kesehatan mental dengan hyperparameter tuning yang optimal.</p>
+                <h4 className="text-xs font-bold mb-1">2. Fine-Tuning dengan Stratified 10-Fold Cross Validation</h4>
+                <p className={`text-xs ${subTextColor}`}>Pelatihan model <code>indobenchmark/indobert-base-p1</code> dan <code>indolem/indobertweet-base-uncased</code> pada Google Colaboratory (GPU Tesla T4) dengan <i>hyperparameter</i> terkontrol (Epochs: 4, Batch Size: 16, Learning Rate: 2e-5, Optimizer: AdamW, Max Length: 128 token, Seed: 42). Tanpa <i>stopword removal</i> dan <i>stemming</i> demi menjaga konteks <i>bidirectional self-attention</i>.</p>
               </div>
               <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                <h4 className="text-xs font-bold mb-1">3. Evaluasi & Inferensi</h4>
-                <p className={`text-xs ${subTextColor}`}>Mengukur metrik performa (Akurasi, Presisi, Recall, F1-Score) dan performa komputasi (Latensi, Penggunaan RAM) pada skenario inferensi.</p>
+                <h4 className="text-xs font-bold mb-1">3. Evaluasi Statistik, Hardware Benchmarking &amp; Black-Box Testing</h4>
+                <p className={`text-xs ${subTextColor}`}>Pengujian signifikansi performa pemahaman bahasa (<i>Paired T-Test</i>) serta pengujian efisiensi komputasi lokal pada prosesor AMD Ryzen 5 6600H RAM 16 GB (<i>Wilcoxon Signed-Rank Test</i> untuk latensi dan <i>memory profiling</i> untuk alokasi RAM), diakhiri validasi fungsionalitas <i>Black-Box Testing</i>.</p>
               </div>
             </div>
           </section>

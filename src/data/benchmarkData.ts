@@ -21,9 +21,9 @@ export const MODEL_SUMMARY_METRICS: { indoBertBase: ModelMetrics; indoBertweet: 
     precision: 0.8901,
     recall: 0.8886,
     f1Score: 0.8884,
-    latencyMs: 48.6,
-    ramUsageMb: 1240,
-    throughputSamplesPerSec: 20.5
+    latencyMs: 57.62,
+    ramUsageMb: 494.14,
+    throughputSamplesPerSec: 17.36
   },
   indoBertweet: {
     name: "IndoBERTweet",
@@ -31,9 +31,9 @@ export const MODEL_SUMMARY_METRICS: { indoBertBase: ModelMetrics; indoBertweet: 
     precision: 0.8950,
     recall: 0.8915,
     f1Score: 0.8911,
-    latencyMs: 32.4,
-    ramUsageMb: 980,
-    throughputSamplesPerSec: 30.8
+    latencyMs: 56.06,
+    ramUsageMb: 436.42,
+    throughputSamplesPerSec: 17.84
   }
 };
 
@@ -51,13 +51,13 @@ export const CLASS_PERFORMANCE_METRICS: ClassPerformance[] = [
 ];
 
 export const CONFUSION_MATRIX_INDOBERT_BASE: ConfusionMatrixData[] = [
-  { category: 'Positif Terindikasi (1)', predictedPositif: 99, predictedNetral: 6 },
-  { category: 'Netral (0)', predictedPositif: 6, predictedNetral: 98 }
+  { category: 'Positif Terindikasi (1)', predictedPositif: 949, predictedNetral: 96 },
+  { category: 'Netral (0)', predictedPositif: 126, predictedNetral: 919 }
 ];
 
 export const CONFUSION_MATRIX_INDOBERTWEET: ConfusionMatrixData[] = [
-  { category: 'Positif Terindikasi (1)', predictedPositif: 98, predictedNetral: 7 },
-  { category: 'Netral (0)', predictedPositif: 8, predictedNetral: 96 }
+  { category: 'Positif Terindikasi (1)', predictedPositif: 968, predictedNetral: 77 },
+  { category: 'Netral (0)', predictedPositif: 154, predictedNetral: 891 }
 ];
 
 export const CROSS_VALIDATION_RESULTS = [

@@ -45,24 +45,10 @@ export const RealtimeDashboardTab: React.FC<RealtimeDashboardTabProps> = ({ isDa
   const avgOovBase = history.reduce((acc, curr) => acc + curr.indoBertBase.oovCount, 0) / totalInference;
   const avgOovTweet = history.reduce((acc, curr) => acc + curr.indoBertweet.oovCount, 0) / totalInference;
 
-  // Evaluate batch using scoring system (similar to single inference)
-  let baseScore = 0;
-  let tweetScore = 0;
-
-  if (avgLatencyBase < avgLatencyTweet) baseScore++;
-  else if (avgLatencyTweet < avgLatencyBase) tweetScore++;
-
-  if (avgRamBase < avgRamTweet) baseScore++;
-  else if (avgRamTweet < avgRamBase) tweetScore++;
-
-  if (avgProbBase > avgProbTweet) baseScore++;
-  else if (avgProbTweet > avgProbBase) tweetScore++;
-
-  if (avgOovBase < avgOovTweet) baseScore++;
-  else if (avgOovTweet < avgOovBase) tweetScore++;
-
-  // Tie breaker defaults to IndoBERTweet
-  const isTweetRecommended = tweetScore >= baseScore;
+  // Evaluate batch using confidence score (with latency tie-breaker), matching InferenceLabTab & Bab 4.5 Skripsi
+  const isTweetRecommended =
+    avgProbTweet > avgProbBase ||
+    (avgProbTweet === avgProbBase && avgLatencyTweet <= avgLatencyBase);
   const recommendedModelName = isTweetRecommended ? 'IndoBERTweet' : 'IndoBERT-Base';
   const recommendedLatency = isTweetRecommended ? avgLatencyTweet : avgLatencyBase;
   const recommendedRam = isTweetRecommended ? avgRamTweet : avgRamBase;
@@ -241,7 +227,7 @@ export const RealtimeDashboardTab: React.FC<RealtimeDashboardTabProps> = ({ isDa
 
                 {/* IndoBERTweet Result */}
                 <div className={`p-3 rounded-lg border ${isDarkMode ? 'bg-emerald-950/20 border-emerald-900/50' : 'bg-emerald-50/50 border-emerald-100'}`}>
-                  <span className="text-[10px] uppercase font-bold block text-emerald-600 dark:text-emerald-500 mb-1">Hasil IndoBERTweet</span>
+                  <span className={`text-[10px] uppercase font-bold block mb-1 ${isDarkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>Hasil IndoBERTweet</span>
                   <span className={`text-xs px-2.5 py-1 rounded border font-bold inline-block ${
                     item.indoBertweet.label === 'Positif Terindikasi (1)' 
                       ? (isDarkMode ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-amber-100 text-amber-800 border-amber-300')
@@ -254,7 +240,7 @@ export const RealtimeDashboardTab: React.FC<RealtimeDashboardTabProps> = ({ isDa
               
               {/* Tokenization and Keywords */}
               {item.indoBertweet.subwords && (
-                <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div className={`mt-3 pt-3 border-t ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                   {/* Tokenization Subwords */}
                   <div className="mb-3">
                     <div className="flex items-center justify-between mb-1.5">

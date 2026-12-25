@@ -56,6 +56,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
   const subCardBg = isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200';
   const subTextColor = isDarkMode ? 'text-slate-400' : 'text-slate-500';
 
+  // Helper to format metric differences cleanly
+  const formatDiff = (baseVal: number, tweetVal: number) => {
+    const diff = +((baseVal - tweetVal) * 100).toFixed(2);
+    if (diff > 0) return `+${diff}% vs Tweet`;
+    if (diff < 0) return `${diff}% vs Tweet`;
+    return `0.00% vs Tweet`;
+  };
+
   return (
     <div className="space-y-6 pb-8">
       {/* Hero Section (Banner Identitas) */}
@@ -77,13 +85,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
           <h2 className="text-lg font-bold">Informasi Dataset</h2>
         </div>
         <p className={`text-sm mb-4 ${subTextColor}`}>
-          Penelitian ini menggunakan dataset sekunder berupa cuitan Twitter berbahasa Indonesia yang dikumpulkan menggunakan kata kunci terkait kesehatan mental.
+          Penelitian ini menggunakan penggabungan dataset sekunder Kaggle (<i>Depression and Anxiety in Twitter ID</i>) dan data primer hasil penambangan (<i>scraping</i>) platform X/Twitter menggunakan <i>tweet-harvest</i>, yang diseimbangkan menggunakan metode <i>Random Undersampling</i>.
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className={`p-4 rounded-xl border text-center ${subCardBg}`}>
             <p className={`text-[10px] font-bold uppercase tracking-wider ${subTextColor}`}>Total Dataset</p>
             <p className={`text-2xl font-black mt-1 ${isDarkMode ? 'text-white' : 'text-unnes-blue'}`}>2,090</p>
-            <p className={`text-[10px] mt-1 ${subTextColor}`}>Cuitan Twitter</p>
+            <p className={`text-[10px] mt-1 ${subTextColor}`}>1.045 Positif : 1.045 Netral</p>
           </div>
           <div className={`p-4 rounded-xl border text-center ${subCardBg}`}>
             <p className={`text-[10px] font-bold uppercase tracking-wider ${subTextColor}`}>Distribusi Label</p>
@@ -133,7 +141,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
             <p className="font-semibold text-sm mt-1 opacity-90">Akurasi (Accuracy)</p>
             <div className="mt-4 pt-3 border-t border-white/20 flex items-center gap-1.5 text-xs font-medium">
               <span className="bg-white/20 px-2 py-0.5 rounded text-[10px]">IndoBERT-Base</span>
-              <span className="opacity-80 ml-auto">+{((base.accuracy - tweet.accuracy) * 100).toFixed(2)}% vs Tweet</span>
+              <span className="opacity-80 ml-auto">{formatDiff(base.accuracy, tweet.accuracy)}</span>
             </div>
           </div>
         </div>
@@ -150,7 +158,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
             <p className="font-semibold text-sm mt-1 opacity-90">Presisi (Precision)</p>
             <div className="mt-4 pt-3 border-t border-white/20 flex items-center gap-1.5 text-xs font-medium">
               <span className="bg-white/20 px-2 py-0.5 rounded text-[10px]">IndoBERT-Base</span>
-              <span className="opacity-80 ml-auto">+{((base.precision - tweet.precision) * 100).toFixed(2)}% vs Tweet</span>
+              <span className="opacity-80 ml-auto">{formatDiff(base.precision, tweet.precision)}</span>
             </div>
           </div>
         </div>
@@ -167,7 +175,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
             <p className="font-semibold text-sm mt-1 opacity-90">Recall</p>
             <div className="mt-4 pt-3 border-t border-white/20 flex items-center gap-1.5 text-xs font-medium">
               <span className="bg-white/20 px-2 py-0.5 rounded text-[10px]">IndoBERT-Base</span>
-              <span className="opacity-80 ml-auto">+{((base.recall - tweet.recall) * 100).toFixed(2)}% vs Tweet</span>
+              <span className="opacity-80 ml-auto">{formatDiff(base.recall, tweet.recall)}</span>
             </div>
           </div>
         </div>
@@ -184,7 +192,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
             <p className="font-semibold text-sm mt-1 opacity-90">F1-Score</p>
             <div className="mt-4 pt-3 border-t border-white/20 flex items-center gap-1.5 text-xs font-medium">
               <span className="bg-white/20 px-2 py-0.5 rounded text-[10px]">IndoBERT-Base</span>
-              <span className="opacity-80 ml-auto">+{((base.f1Score - tweet.f1Score) * 100).toFixed(2)}% vs Tweet</span>
+              <span className="opacity-80 ml-auto">{formatDiff(base.f1Score, tweet.f1Score)}</span>
             </div>
           </div>
         </div>
@@ -258,7 +266,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
             <LineChart data={cvChartData} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={isDarkMode ? '#334155' : '#e2e8f0'} opacity={0.5} vertical={false} />
               <XAxis dataKey="fold" stroke={isDarkMode ? '#94a3b8' : '#64748b'} tick={{ fontSize: 11 }} />
-              <YAxis domain={[85, 95]} stroke={isDarkMode ? '#94a3b8' : '#64748b'} tick={{ fontSize: 11 }} />
+              <YAxis domain={[82, 96]} stroke={isDarkMode ? '#94a3b8' : '#64748b'} tick={{ fontSize: 11 }} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
@@ -295,8 +303,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ isDarkMode }) => {
 
       {/* 2x2 Confusion Matrix Side-by-Side */}
       <div className={`p-6 rounded-2xl border ${cardBg}`}>
-        <h3 className="text-sm font-bold mb-1">Matriks Kebingungan (2x2 Confusion Matrix)</h3>
-        <p className={`text-xs mb-4 ${subTextColor}`}>Pemetaan data aktual vs hasil prediksi model</p>
+        <h3 className="text-sm font-bold mb-1">Matriks Kebingungan Agregat 10-Fold (2x2 Confusion Matrix)</h3>
+        <p className={`text-xs mb-4 ${subTextColor}`}>Pemetaan kumulatif 2.090 data aktual vs hasil prediksi model melintasi 10 iterasi fold</p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Base matrix */}

@@ -149,15 +149,25 @@ def load_models():
 
 def check_first_person(text: str) -> bool:
     lower = text.lower()
-    first_person_pronouns = ['aku', 'saya', 'gue', 'gw', 'daku', 'ku ', 'ku,', 'ku.', 'kua', 'ku-']
-    return any(p in lower for p in first_person_pronouns)
+    # Pencocokan kata utuh untuk kata ganti orang pertama (Bab 3.5 Skripsi: "saya", "aku", "gue", dll.)
+    pattern = r'\b(aku|saya|gue|gw|gua|daku|aing|ku)\b'
+    return bool(re.search(pattern, lower))
 
 def check_lexicon(text: str) -> bool:
     lower = text.lower()
+    # Leksikon indikator tekanan psikologis sesuai Tabel 2.2, Tabel 3.2, dan Tabel 3.5 Skripsi
     keywords = [
         'stres', 'stress', 'depresi', 'depression', 'cemas', 'anxiety', 'panik', 'khawatir',
-        'capek mental', 'burnout', 'overthinking', 'pengen nyerah', 'hampa', 'putus asa',
-        'kesepian', 'terpuruk', 'kecewa', 'menyerah', 'sendirian', 'tak berguna'
+        'capek mental', 'lelah mental', 'burnout', 'burn out', 'overthinking', 'overwhelm',
+        'exhausted', 'hopeless', 'worthless', 'suicidal', 'self-harm', 'breakdown',
+        'pengen nyerah', 'pengen ngilang', 'pengen nangis', 'pengen tidur selamanya',
+        'udahan aja', 'mati rasa', 'ngerasa kosong', 'tekanan batin', 'hilang kendali',
+        'tidak berdaya', 'tidak berguna', 'tak berguna', 'tidak berarti', 'tak berharga',
+        'tidak mampu', 'tidak didengar', 'nggak kuat', 'gakuat', 'nggak fokus', 'kewalahan',
+        'mumet', 'muak', 'hampa', 'putus asa', 'kesepian', 'terpuruk', 'tertekan',
+        'terluka', 'terasing', 'terisolasi', 'tersisih', 'diabaikan', 'frustasi',
+        'kecewa', 'menyerah', 'menyesal', 'pasrah', 'sendirian', 'gelisah', 'resah',
+        'galau', 'sedih', 'takut', 'gagal', 'bersalah', 'paranoid', 'deadline', 'deadlines'
     ]
     return any(k in lower for k in keywords)
 
@@ -283,30 +293,24 @@ async def classify_text(req: TextRequest):
     else:
         analysis_note = "Teks dianalisis murni berdasarkan pola semantik oleh algoritma Transformer."
 
-    # Hitung model yang direkomendasikan berdasarkan metrik
-    base_score = 0
-    tweet_score = 0
-    
-    # 1. Latency (Lebih rendah lebih baik)
-    if base_result["latencyMs"] < tweet_result["latencyMs"]: base_score += 1
-    elif tweet_result["latencyMs"] < base_result["latencyMs"]: tweet_score += 1
-        
-    # 2. Confidence/Probability (Lebih tinggi lebih baik)
+    # Penentuan model yang direkomendasikan pada panel simulasi per kalimat uji:
+    # Sesuai Bab 4.5 Skripsi (hal. 94), indikator "Model Direkomendasikan" / "Terunggul"
+    # pada panel simulasi menyoroti model yang menghasilkan skor probabilitas (confidence score)
+    # tertinggi untuk sampel kalimat yang sedang diuji. Jika confidence identik, digunakan
+    # latensi terendah (dan tie-breaker default IndoBERTweet).
     base_prob = max(base_result["probabilities"].values())
     tweet_prob = max(tweet_result["probabilities"].values())
-    if base_prob > tweet_prob: base_score += 1
-    elif tweet_prob > base_prob: tweet_score += 1
-        
-    # 3. RAM Usage (Lebih rendah lebih baik)
-    if base_result["ramUsageMb"] < tweet_result["ramUsageMb"]: base_score += 1
-    elif tweet_result["ramUsageMb"] < base_result["ramUsageMb"]: tweet_score += 1
-        
-    # 4. OOV Count / token [UNK] (Lebih rendah lebih baik)
-    if base_result["oovCount"] < tweet_result["oovCount"]: base_score += 1
-    elif tweet_result["oovCount"] < base_result["oovCount"]: tweet_score += 1
-        
-    # Tie breaker default IndoBERTweet karena dilatih di dataset Twitter
-    recommended_model = "IndoBERT-Base" if base_score > tweet_score else "IndoBERTweet"
+
+    if base_prob > tweet_prob:
+        recommended_model = "IndoBERT-Base"
+    elif tweet_prob > base_prob:
+        recommended_model = "IndoBERTweet"
+    else:
+        recommended_model = (
+            "IndoBERT-Base"
+            if base_result["latencyMs"] < tweet_result["latencyMs"]
+            else "IndoBERTweet"
+        )
 
     return {
         "inputText": req.text,
